@@ -1,0 +1,4 @@
+Start: [A, B, C]
+After reading A: [B, C, A]
+During insert: [B, C, A, D]
+After adding D: [C, A, D]
