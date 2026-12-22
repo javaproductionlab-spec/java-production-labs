@@ -1,0 +1,18 @@
+services:
+  payment:
+    image: wiremock/wiremock:3.13.1
+    volumes:
+      - ./mappings:/home/wiremock/mappings:ro
+    command: ["--async-response-enabled", "true", "--async-response-threads", "24"]
+  app:
+    build: .
+    depends_on:
+      payment: {condition: service_started}
+    ports: ["127.0.0.1:8080:8080"]
+    environment:
+      PAYMENT_URL: http://payment:8080/pay
+  load:
+    profiles: ["test"]
+    image: grafana/k6:1.0.0
+    volumes: ["./load:/scripts:ro"]
+    command: ["run", "/scripts/burst.js"]

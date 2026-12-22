@@ -1,0 +1,41 @@
+services:
+  payment:
+    image: wiremock/wiremock:3.13.1
+    volumes:
+      - ./mappings:/home/wiremock/mappings:ro
+    command: ["--async-response-enabled", "true", "--async-response-threads", "24"]
+  sql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${LAB_PASSWORD:?Set LAB_PASSWORD for this disposable instance}
+    healthcheck:
+      test: ["CMD-SHELL", '/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$$MSSQL_SA_PASSWORD" -C -Q "SELECT 1" -b']
+      interval: 5s
+      timeout: 4s
+      retries: 30
+  init:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    depends_on:
+      sql: {condition: service_healthy}
+    environment:
+      SQLCMDPASSWORD: ${LAB_PASSWORD}
+    entrypoint: ["/opt/mssql-tools18/bin/sqlcmd", "-S", "sql", "-U", "sa", "-C", "-b", "-Q"]
+    command: ["IF DB_ID('PoolLab') IS NULL CREATE DATABASE PoolLab"]
+  app:
+    build: .
+    depends_on:
+      init: {condition: service_completed_successfully}
+      payment: {condition: service_started}
+    ports: ["127.0.0.1:8080:8080"]
+    environment:
+      SPRING_DATASOURCE_URL: "jdbc:sqlserver://sql:1433;databaseName=PoolLab;encrypt=true;trustServerCertificate=true"
+      SPRING_SQL_INIT_SCHEMA_LOCATIONS: classpath:schema-sqlserver.sql
+      SPRING_DATASOURCE_PASSWORD: ${LAB_PASSWORD}
+      PAYMENT_URL: http://payment:8080/pay
+  load:
+    profiles: ["test"]
+    image: grafana/k6:1.0.0
+    volumes: ["./load:/scripts:ro"]
+    command: ["run", "/scripts/burst.js"]
