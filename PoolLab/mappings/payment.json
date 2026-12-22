@@ -1,0 +1,4 @@
+{
+  "request": {"method": "POST", "urlPath": "/pay"},
+  "response": {"status": 200, "fixedDelayMilliseconds": 2000}
+}
