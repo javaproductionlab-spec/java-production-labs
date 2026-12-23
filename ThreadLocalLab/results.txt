@@ -1,0 +1,13 @@
+R17=T17 R18=T17
+BROKEN fail=false stale=100/100
+R17=error R18=T17
+BROKEN fail=true stale=100/100
+R17=T17 R18=null
+HAPPY_ONLY fail=false stale=0/100
+R17=error R18=T17
+HAPPY_ONLY fail=true stale=100/100
+R17=T17 R18=null
+FIXED fail=false stale=0/100
+R17=error R18=null
+FIXED fail=true stale=0/100
+PASS 6 cases
