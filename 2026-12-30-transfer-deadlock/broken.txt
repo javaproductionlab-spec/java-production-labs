@@ -1,0 +1,6 @@
+Deadlocked threads: 2
+Maya-worker | BLOCKED | waiting for lock owned by Ben-worker
+  at TransferLab.broken(TransferLab.java:36)
+Ben-worker | BLOCKED | waiting for lock owned by Maya-worker
+  at TransferLab.broken(TransferLab.java:36)
+Completed transfers: 0

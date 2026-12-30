@@ -1,0 +1,4 @@
+Deadlocked threads: 0
+Completed transfers: 200
+A: $1000 | B: $1000 | Total: $2000
+Insufficient funds and direction checks: PASS
